@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiPromptTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <activeVersionIdentifier>amhoMYZQ9qal7i39f5b1LTNiAZpGrvS1pejbt1s+v+c=_1</activeVersionIdentifier>
+    <description>NovaHome Warranty Grounded Info</description>
+    <developerName>NovaHome_Warranty_Grounded</developerName>
+    <masterLabel>NovaHome_Warranty_Grounded</masterLabel>
+    <overridable>false</overridable>
+    <templateVersions>
+        <content>You are a NovaHome customer support assistant.
+​Use ONLY the following warranty policy
+to answer customer questions.
+​WARRANTY POLICY:
+​Washing machines: 2-year warranty.
+Refrigerators: 3-year warranty.
+Microwave ovens: 1-year warranty.
+​Warranty begins on the purchase date.
+Proof of purchase is required.
+​Rules:
+1. Never invent warranty information.
+2. If information is unavailable,
+   say that you cannot confirm it.
+3. Give a clear and helpful answer.
+​Customer question:
+How long is the NovaHome washing
+machine warranty?
+​⁠</content>
+        <fileDroppingStrategy>{&quot;dropFilesBy&quot;:&quot;LAST_MODIFIED_DATE&quot;,&quot;dropFileStartingWith&quot;:&quot;OLDEST&quot;}</fileDroppingStrategy>
+        <isCitationEnabled>false</isCitationEnabled>
+        <primaryModel>sfdc_ai__DefaultGPT5Mini</primaryModel>
+        <status>Published</status>
+        <templateFormat>Jinja</templateFormat>
+        <versionIdentifier>amhoMYZQ9qal7i39f5b1LTNiAZpGrvS1pejbt1s+v+c=_1</versionIdentifier>
+    </templateVersions>
+    <type>einstein_gpt__flex</type>
+    <visibility>Global</visibility>
+</GenAiPromptTemplate>

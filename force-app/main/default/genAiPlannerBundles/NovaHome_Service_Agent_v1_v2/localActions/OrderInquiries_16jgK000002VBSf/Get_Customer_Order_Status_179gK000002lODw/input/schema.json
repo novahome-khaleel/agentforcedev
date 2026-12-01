@@ -1,0 +1,21 @@
+{
+  "required" : [ "CustomerEmail", "OrderNumber" ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "CustomerEmail" : {
+      "title" : "CustomerEmail",
+      "description" : "Customer email used to verify the shipment belongs to the customer.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "OrderNumber" : {
+      "title" : "OrderNumber",
+      "description" : "Customer's shipment tracking number, used as the order number for this exercise.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    }
+  },
+  "lightning:type" : "lightning__objectType"
+}

@@ -1,0 +1,15 @@
+
+{
+  "data": [
+    {
+      "event_id": "NOVA-EVT-0001",
+      "customer_email": "customer01@example.com",
+      "customer_phone": "+919876543210",
+      "loyalty_id": "NOVA-LOY-1001",
+      "event_type": "Product Viewed",
+      "event_timestamp": "2026-11-30T10:30:00Z",
+      "page_url": "https://novahome.example.com/products/sofa",
+      "session_id": "NOVA-SESSION-0001"
+    }
+  ]
+}

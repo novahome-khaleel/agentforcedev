@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <classAccesses>
+        <apexClass>WarrantyEligibilityService</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <description>Grants users access to the NovaHome Agentforce AI Agent, including its actions, prompt templates, and related Apex functionality for AI-powered sales assistance and opportunity insights.</description>
     <fieldPermissions>
         <editable>false</editable>

@@ -1,0 +1,14 @@
+{
+  "required" : [ ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "CustomerQuestion" : {
+      "title" : "CustomerQuestion",
+      "description" : "Captures the customer's original question about NovaHome store operating hours and passes it into the Flow when invoked by the Agentforce Store Hours subagent. This provides context for handling the customer's request.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    }
+  },
+  "lightning:type" : "lightning__objectType"
+}

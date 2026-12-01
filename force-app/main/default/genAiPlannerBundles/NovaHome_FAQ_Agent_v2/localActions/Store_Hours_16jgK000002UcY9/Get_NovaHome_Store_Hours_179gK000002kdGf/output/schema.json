@@ -1,0 +1,14 @@
+{
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "StoreHours" : {
+      "title" : "StoreHours",
+      "description" : "Stores the NovaHome store operating hours as text and returns the value to the calling Agentforce action. Used to provide customers with store opening days, closing times, and weekly operating schedules.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isDisplayable" : true,
+      "copilotAction:isUsedByPlanner" : true
+    }
+  },
+  "lightning:type" : "lightning__objectType"
+}

@@ -1,0 +1,30 @@
+{
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "EstimatedDeliveryDate" : {
+      "title" : "EstimatedDeliveryDate",
+      "description" : "Estimated delivery date returned from the matching Shipment record.",
+      "lightning:type" : "lightning__dateType",
+      "lightning:isPII" : false,
+      "copilotAction:isDisplayable" : true,
+      "copilotAction:isUsedByPlanner" : true
+    },
+    "ResponseMessage" : {
+      "title" : "ResponseMessage",
+      "description" : "Customer-facing message describing the shipment lookup result or why shipment information could not be retrieved.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isDisplayable" : true,
+      "copilotAction:isUsedByPlanner" : true
+    },
+    "ShipmentStatus" : {
+      "title" : "ShipmentStatus",
+      "description" : "Shipment status returned from the matching Shipment record.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isDisplayable" : true,
+      "copilotAction:isUsedByPlanner" : true
+    }
+  },
+  "lightning:type" : "lightning__objectType"
+}

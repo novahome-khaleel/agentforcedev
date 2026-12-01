@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Allows custom permissions for Agentforce Agent : NovaHome_Service_Agent_v1&apos;s agent user : novahome_service_agent_v1@00dgk00000fevud1451515503.ext.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>NovaHome_Service_Agent_v1178531881 Permissions</label>
+    <license>Einstein Agent</license>
+</PermissionSet>
