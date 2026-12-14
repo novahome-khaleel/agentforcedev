@@ -1,0 +1,92 @@
+1. Objective
+Build and validate the retrieval and grounding components that allow the
+NovaHome Service Agent to answer customer-support questions using
+relevant Salesforce Case information.
+2. Work completed
+2.1 Hybrid Retriever
+Created and activated the following retriever:
+- Retriever name: NovaHome_Case_Description_Hyb Retriever
+- Search index: NovaHome_Case_Description_Hyb
+- Data space: default
+- Source data model object: Case (ssot__Case__dlm)
+- Retriever type: Individual
+- Search type: Hybrid Search
+- Results configured: 5
+- Returned fields: Subject, Description, and Chunk
+- Citations: Enabled
+- Filters: None
+The retriever was activated successfully. The Retriever Playground
+showed the retriever as Active.
+2.2 Retriever testing
+Tested general customer-support questions covering:
+- Troubleshooting a NovaHome product.
+- Replacing a defective product.
+- Requesting maintenance support.
+- Resolving mobile app connectivity issues.
+- Understanding billing charges for a service visit.
+A targeted test was also run for this scenario:
+The NovaHome mobile app crashes after entering valid login credentials
+on an Android device following the latest app update. How can this
+issue be investigated?
+
+The retriever returned the matching Case, Mobile app crashes during
+sign in, with its Description and Chunk content.
+
+Observed results included: - The target Case was retrieved. - The most
+relevant result had a displayed chunk score of 1.000. - Another
+matching result had a displayed chunk score of approximately
+0.804. - Other, more generic connectivity-related records also
+appeared in the five-result list.
+
+Assessment: The target Case was successfully retrieved. Some generic
+related records were also returned, so retrieval relevance can be
+monitored in later testing if the plan calls for it.
+
+2.3 Flex Prompt Template
+Created the following prompt template:
+- Name: NovaHome_Case_Grounding_Template
+- Version: Version 1
+- Model type: Standard
+- Selected model: GPT 5.6 Luna
+- Retriever resource:
+  Retrievers.NovaHome_Case_Description_Hyb Retriever
+The prompt establishes the assistant as NovaHome's customer-support
+assistant and instructs it to:
+1. Use retrieved Case information as the primary source.
+2. Review Case Subject, Description, and matching Chunk content.
+3. Provide clear, concise, relevant support guidance.
+4. Avoid inventing product policies, warranty conditions, replacement
+   procedures, or technical solutions.
+5. State when retrieved information is insufficient and additional
+   information or support is required.
+6. Avoid exposing internal Case IDs or confidential customer
+   information.
+7. Maintain a professional, friendly customer-support tone.
+8. Include available source citations.
+The prompt directs the model to generate responses only from information
+supported by retrieved Case content.
+3. Prompt preview validation
+Used the same mobile-app crash scenario in Prompt Builder Preview.
+Retrieved Case information
+- Subject: Mobile app crashes during sign in
+- Description: The customer reports that the NovaHome mobile app
+  closes unexpectedly after valid login credentials are entered. The
+  issue began after the latest app update. The customer uses Android
+  and has already reinstalled the app.
+- Matching Chunk: The retrieved content included the mobile-app
+  crash details.
+Generated response assessment
+The generated response:
+- Correctly described the unexpected app closure after sign-in.
+- Mentioned that the issue began after the latest app update.
+- Recognized that reinstalling the Android app had not resolved the
+  issue.
+- Did not invent a confirmed fix or unsupported troubleshooting steps.
+- Explained that additional technical support was required.
+- Displayed a source citation linking to the retrieved Case.
+Validation result: Passed for the tested scenario.
+
+![alt text](<Screenshot 2026-12-14 144518.png>)
+
+![alt text](<Screenshot 2026-12-14 140832.png>)
+
