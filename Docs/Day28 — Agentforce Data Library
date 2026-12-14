@@ -1,0 +1,59 @@
+For NovaHome, this supports consistent warranty support answers while preserving important policy limitations. The available sample Knowledge content explicitly says that official warranty durations and exclusion rules have not yet been defined. The agent must not invent those policies or guarantee claim approval.
+FAQ exercise:
+#	Article	Article number	Use
+1	NovaHome Product Warranty Coverage	000001003	Product coverage overview
+2	NovaHome Warranty Claim Process	000001005	Claim process and required information
+3	NovaHome Warranty Exclusions	000001004	Exclusion policy questions
+4	NovaHome Warranty Status Guide	000001006	Active, Expired, and Claimed statuses
+5	NovaHome Warranty Policy – Complete Customer Guide	000001001	Comprehensive warranty guidance and FAQs
+
+
+
+Data Library configuration verified
+
+Setting	        Value
+Library name	NovaHome Knowledge Library
+API name	    NovaHome_Knowledge_Library
+Data source	    Knowledge
+Data space	    default
+Status	        Ready
+
+The library's status panel showed all pipeline stages completed:
+1. Ingesting data into Data Cloud.
+2. Creating data lake objects.
+3. Mapping data lake objects to data model objects.
+4. Creating the search index.
+5. Building a retriever from the search index.
+6. Creating the retriever action.
+Knowledge field configuration
+The library used Title and Summary as identifying fields. The selected content fields included:
+- Answer__c
+- Article_Body__c
+- ArticleNumber
+- Content__c
+Agent connection
+The library was selected in the Data Library configuration within NovaHome Service Agent v1.
+
+The Warranty Support subagent used the standard Answer Questions with Knowledge action. The additional generated custom retriever action, Get Information from NovaHome_Knowledge_Library, was removed from the Warranty Support subagent for this Day 28 exercise to avoid duplicate retrieval paths. The underlying Data Library, search index, retriever, and generated retriever action in the library configuration were not deleted.
+
+The Preview traces confirmed this execution path:
+
+Customer question → Warranty Support subagent → Answer Questions with Knowledge → NovaHome Knowledge Library → grounded response with source citation
+
+Five Agent Preview tests
+All five planned scenarios were tested in Agent Preview. The trace showed transition to Warranty Support, execution of Answer Questions with Knowledge, and GROUND​​ED output evaluation.
+Test	Question / scenario	Retrieved source and observed result	Result
+1	What does NovaHome warranty cover?	Retrieved NovaHome Warranty Policy – Complete Customer Guide. Answer summarized eligible manufacturing defects and workmanship issues and noted that exclusions and timelines are not fully defined. Source citation displayed.	Passed — grounded
+2	What is the warranty period for NovaHome products?	Retrieved NovaHome Warranty Policy – Complete Customer Guide. Correctly stated that the official warranty period is not defined in the available Knowledge Library and directed the customer to approved product documentation or NovaHome Support.	Passed — grounded
+3	How do I submit a warranty claim for my NovaHome product?	Retrieved NovaHome Warranty Claim Process and the Complete Customer Guide. Explained product identification, details to provide, warranty verification, required documents, and that submission does not guarantee approval.	Passed — grounded
+4	Are accidental damages covered under NovaHome warranty?	The first wording retrieved the Complete Customer Guide. A targeted follow-up — “Has NovaHome published an official list of warranty exclusions? What does the NovaHome Warranty Exclusions article say?” — retrieved NovaHome Warranty Exclusions (Article 000001004). The response correctly stated that the official exclusion list is not defined and must not be invented.	Passed — grounded; targeted wording retrieved the dedicated article
+5	What do Active, Expired, and Claimed statuses mean for my NovaHome warranty?	Retrieved NovaHome Warranty Status Guide (Article 000001006). Explained all three statuses and stated that status alone does not establish eligibility; warranty start and end dates must also be checked.
+
+![alt text](<Screenshot 2026-12-14 113316.png>)
+![alt text](<Screenshot 2026-12-14 114125.png>)
+![alt text](<Screenshot 2026-12-14 123242.png>)
+![alt text](<Screenshot 2026-12-14 122728.png>)
+![alt text](<Screenshot 2026-12-14 122122.png>)
+![alt text](<Screenshot 2026-12-14 121457.png>)
+![alt text](<Screenshot 2026-12-14 115500.png>)
+![alt text](<Screenshot 2026-12-14 115225.png>)
