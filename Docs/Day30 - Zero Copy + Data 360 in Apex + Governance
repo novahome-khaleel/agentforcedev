@@ -1,0 +1,152 @@
+1. Objective
+Connect external BigQuery transaction data to Data 360 using Direct
+Access with acceleration, calculate customer lifetime value (CLV),
+expose the metrics through an invocable Apex action, integrate the
+action into Agentforce, and apply governance tags to transaction fields.
+2. Architecture
+Google BigQuery
+  Project: my-project-pubsu-1623913314601
+  Dataset: novahome_federation
+  Table: TRANSACTIONS (200 rows)
+        |
+        v
+Salesforce Data 360
+  Connection: NovaHome_BigQuery
+  Stream: NovaHome_Transactions
+  Type: Direct Access (Accelerated)
+  Data Space: default
+        |
+        v
+Calculated Insight: NH_Customer_CLV__cio
+        |
+        v
+Apex: GetCustomerValueAction
+        |
+        v
+NovaHome Service Agent v1
+  Account Management subagent
+  Get Customer Value action
+3. BigQuery source and validation
+Source table:
+my-project-pubsu-1623913314601.novahome_federation.TRANSACTIONS
+
+Validation SQL:
+SELECT
+    COUNT(*) AS total_records,
+    COUNT(DISTINCT transaction_id) AS unique_transactions,
+    COUNT(DISTINCT customer_id) AS unique_customers,
+    SUM(amount) AS total_transaction_amount
+FROM `my-project-pubsu-1623913314601.novahome_federation.TRANSACTIONS`;
+Verified results:
+
+  Metric                          Result
+  Total records                      200
+Unique transaction IDs             200
+Unique customers                    10
+Total transaction amount     1,020,200
+
+The BigQuery query completed successfully.
+![alt text](<Screenshot 2026-12-14 192416.png>)
+
+4. BigQuery connector
+  Property                            Verified value
+  Connection                          NovaHome_BigQuery
+
+  Status                              Active
+
+  Connector Method                    Source
+
+  Authentication                      Private Key Pair
+
+  Service account                     salesforce-data360-connector@my-project-pubsu-1623913314601.iam.gserviceaccount.com
+
+  Connection test                     Successful
+
+  Private Connect                     Public
+Enable Large Result Set             false
+Salesforce Setup displayed Connection successful.
+5. Data 360 data stream
+  Property                 Verified value
+  Data stream              NovaHome_Transactions
+Stream Type              Direct Access (Accelerated)
+Data Stream Status       Active
+Last Run Status          Success
+Last Processed Records   200
+Total Records            200
+Data Space               default
+Fields mapped            11/11
+Mapping readiness        Ready
+Frequency                Daily
+
+The stream detail page explicitly displayed Direct Access
+(Accelerated). This confirms the configured direct-access/federation
+path with acceleration. Acceleration uses a refreshed cache for
+performance; it should not be described as meaning that no data is ever
+cached.
+6. Customer Lifetime Value Calculated Insight
+- API name: NH_Customer_CLV__cio
+- Data Space: default
+- Source DLO: NovaHome_Transactions__dlm
+SQL:
+SELECT
+    customer_id__c AS customer_key__c,
+    SUM(amount__c) AS customer_lifetime_value__c,
+    COUNT(transaction_id__c) AS completed_transaction_count__c,
+    AVG(amount__c) AS average_transaction_value__c
+FROM NovaHome_Transactions__dlm
+WHERE transaction_status__c = 'Completed'
+GROUP BY customer_id__c
+Output fields:
+  Field                               Meaning
+  customer_key__c                   Customer identifier
+
+  customer_lifetime_value__c        Sum of completed transaction
+amounts
+
+  completed_transaction_count__c    Count of completed transactions
+average_transaction_value__c      Average completed transaction
+amount
+![alt text](<Screenshot 2026-12-14 172503.png>)
+7. Apex integration
+Class: GetCustomerValueAction
+
+Purpose: Invocable Apex action that retrieves a customer's lifetime
+value, completed transaction count, and average transaction value from
+the Data 360 Calculated Insight.
+
+8.  Agentforce integration
+Agent: NovaHome Service Agent v1
+Subagent: Account Management
+Action: Get Customer Value
+
+The Apex invocable method was added to Account Management as an Apex
+action.
+
+Live test
+Prompt: "What is the lifetime value for customer NH-CUST-008?"
+
+Agent response: "Customer NH-CUST-008 has a lifetime value of
+$111,035.00. They have completed 20 transactions, with an average
+transaction value of $5,551.75."
+
+![alt text](<Screenshot 2026-12-14 180147.png>)
+
+The Agent Preview trace confirmed transition to Account Management,
+invocation of Get Customer Value, and grounded output evaluation.
+9. Data Governance --- field tags
+Seven business fields on NovaHome_Transactions__dlm were tagged and
+shown as Active and Attached.
+  Field                   Assigned tag                               Taxonomy
+  amount                Custom Tag Taxonomy.Transaction Amount   Custom Tag Taxonomy
+
+  currency              Business Data.Currency                   Business Data
+
+  customer_id           Personal Data.PII                        Personal Data
+
+  sales_channel         Business Data.Sales Channel              Business Data
+
+  transaction_date      Business Data.Transaction Date           Business Data
+
+  transaction_id        Business Data.Transaction Identifier     Business Data
+transaction_status    Business Data.Transaction Status         Business Data
+![alt text](<Screenshot 2026-12-14 162504.png>)
