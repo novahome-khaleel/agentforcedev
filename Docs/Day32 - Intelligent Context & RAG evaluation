@@ -1,0 +1,60 @@
+1. Objective
+Combine structured customer metrics from a Data 360 Calculated Insight with unstructured product-manual content retrieved through a Hybrid Search Retriever. Use each source only for the questions it can support, and ensure a failure in customer-data retrieval does not prevent a supported product-manual answer.
+2. Components used
+Component	API name / identifier	Purpose
+Data 360 Calculated Insight	NH_Customer_CLV__cio	Provides customer lifetime value and transaction metrics.
+Apex invocable action	GetCustomerValueAction	Retrieves customer metrics using a customer key.
+Hybrid Search Index	NovaHome_Manuals_Hybrid_Index	Indexes NovaHome product-manual content.
+Retriever	NovaHome_Manuals_Hybrid_Index Retriever	Retrieves manual chunks for a customer question.
+Flex Prompt Template	NovaHome_Product_Manual_Grounding – Version 2	Combines structured and unstructured context and generates a grounded response.
+Data space: default.
+3. Prompt resource mappings
+The following mappings were configured and verified in Prompt Builder:
+Resource	Required input	Mapping
+Apex – Get Customer Value	Customer Key	Input.Customer_Key
+Hybrid Search Retriever	Search Text (searchText)	Input.User_Query
+The missing searchText error encountered during preview was resolved by mapping the Retriever's Search Text input to Input.User_Query.
+Apex outputs used by the prompt
+- customerKey
+- customerLifetimeValue
+- completedTransactionCount
+- averageTransactionValue
+- success
+- message
+The prompt uses customer metrics only when the Apex action reports success = true and does not use transaction metrics to infer product specifications, warranty eligibility, installation requirements, or maintenance instructions.
+Retriever outputs used by the prompt
+- Manual Content
+- Source Record Id
+The prompt is instructed not to expose internal record IDs and not to claim a citation unless the Retriever actually supplies one.
+4. Grounding and response rules
+The Flex Prompt separates responsibilities:
+1. Use Data 360 customer metrics for relevant customer and transaction questions.
+2. Use retrieved product manuals for product installation, operation, troubleshooting, cleaning, and maintenance questions.
+3. When a question needs both sources, keep customer context and product support clearly separated.
+4. Never invent missing customer metrics or unsupported manual instructions.
+5. If customer-data retrieval fails, continue answering from relevant manual content when available.
+6. If the manual does not contain sufficient information, state that clearly.
+7. Ignore retrieved content from other product categories.
+8. Include citations only when the Retriever actually returns citations.
+5. Preview validation performed
+The following scenarios were exercised in Prompt Builder Preview. These are integration and failure-handling checks; they are not a claim that every question in the 20-question Golden Test Set was individually executed.
+#	Customer Key	User query / scenario	Observed result	Status
+1	NH-CUST-008	What is my customer lifetime value?	Apex returned CLV 111035.00, 20 completed transactions, and average transaction value 5551.75.	Pass
+2	NH-CUST-008	What is my customer lifetime value, and how should I maintain my NovaHome washing machine?	Preview showed structured customer metrics and washing-machine manual guidance in separate response sections.	Pass
+3	NH-CUST-008	How do I clean my NovaHome refrigerator?	Refrigerator cleaning guidance was returned from the manual. Customer metrics were present in resolved context but were not necessary to the product-only answer.	Pass
+4	Blank	What is my customer lifetime value?	Customer metrics were reported unavailable; no values were invented.	Pass
+5	NH-CUST-00812345	How do I maintain my NovaHome washing machine?	Apex returned Success = False with No customer value found for NH-CUST-00812345; the product-manual answer still generated.	Pass
+6	NH-CUST-008	What are the installation requirements for the NovaHome water purifier?	Correct purifier content was retrieved and a cautious answer was generated, but unrelated manual chunks were also returned and the Retriever citation array was empty.	Partial pass / limitation recorded
+Verified customer metrics for NH-CUST-008
+- Customer Lifetime Value: 111035.00
+- Completed Transaction Count: 20
+- Average Transaction Value: 5551.75
+- Retrieval Success: true
+These are the values returned by the preview test, not hard-coded prompt values.
+![alt text](<Screenshot 2026-12-16 125203.png>)
+![alt text](image-10.png)
+![alt text](<Screenshot 2026-12-16 135032.png>)
+![alt text](<Screenshot 2026-12-16 135107.png>)
+![alt text](<Screenshot 2026-12-16 135520.png>)
+![alt text](<Screenshot 2026-12-16 135728.png>)
+![alt text](<Screenshot 2026-12-16 135956.png>)
