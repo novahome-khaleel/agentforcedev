@@ -1,0 +1,202 @@
+1. Objective
+Build an end-to-end unstructured-data grounding workflow for NovaHome
+product support:
+- Create five product-manual PDFs, including a manual with a table and
+  a manual with an image.
+- Ingest the files into Data 360.
+- Build Hybrid and Enriched search indexes.
+- Create a File Data Library and attach it to the NovaHome Service
+  Agent.
+- Compare two chunking configurations using the same 15 questions.
+2. Why this matters
+Product manuals are unstructured content. Data 360 processes files into
+searchable chunks and makes them available to Agentforce through
+retrievers and Data Libraries. This allows the Service Agent to answer
+product questions using source documents rather than relying only on
+model knowledge.
+3. Manual files created
+Five illustrative NovaHome training manuals were created and uploaded as
+Salesforce Files, attached to the NovaHome Training Account.
+                        \# Manual                Special content
+
+                         1 NovaHome Washing      Existing manual from
+                           Machine User Manual   the earlier Day 26
+                                                 exercise
+
+                         2 NovaHome Refrigerator Product-family
+                           User Manual           training manual
+
+                         3 NovaHome Dishwasher   Includes a
+                           User Manual           maintenance table
+
+                         4 NovaHome Air          Includes an
+                           Conditioner User      image/diagram
+                           Manual                
+
+                         5 NovaHome Water        Product-family
+                           Purifier User Manual  training manual
+
+Content disclaimer: These are fictional/illustrative training
+documents, not official NovaHome product publications. Model-specific
+specifications, safety procedures, maintenance intervals, parts and
+warranty terms must be verified against approved documentation for the
+exact product model.
+4. Data 360 ingestion
+Reused the existing Salesforce Files ingestion streams rather than
+creating duplicate streams:
+- ContentDocument_Home
+- ContentDocumentLink_Home
+- ContentVersion_Home
+The manuals were attached to the NovaHome Training Account so the
+account-based attachment index could process them.
+5. Hybrid Search Index A --- baseline
+Configuration: NovaHome_Manuals_Hybrid_Index
+
+  Setting                 Value
+  Search type             Hybrid Search
+Data space              default
+Source DMO              Account__dlm
+Attachment DMO          ContentDocumentVersion__dlm
+Parser                  Docling Parser
+Embedding model         E5 Large V2
+PDF chunking            Section-Aware Chunking
+Maximum tokens          512
+Overlap tokens          0
+Image processing        Enabled
+Enrich Content Chunks   Off
+Account fields          Account Name and Account Description
+Index processing verification
+  Metric                       Result
+  Job status              SUCCEEDED
+Records processed                19
+Records skipped                   0
+Chunks created                   53
+Chunks deleted                    0
+Search index status           Ready
+6. Enriched Hybrid Search Index C
+Created the enriched configuration for the second side of the
+chunking/retrieval comparison.
+
+  Setting                 Baseline A      Enriched C
+  Search type             Hybrid          Hybrid
+PDF chunking strategy   Section-Aware   Section-Aware
+Maximum tokens          512             256
+Overlap tokens          0               32
+Enrich Content Chunks   Off             On
+
+Comparison note: The test changes maximum chunk size, overlap and
+enrichment together. Therefore, A-versus-C results compare the two
+configurations as a package; they do not isolate the effect of
+enrichment alone.
+
+Both indexes were built and used for the 15-question comparison. The
+Enriched C configuration was created separately so the baseline A
+configuration remained available.
+7. Retriever and prompt work
+Created a custom individual retriever for the baseline Hybrid index:
+- Retriever: NovaHome_Manuals_Hybrid_Index Retriever
+- Search index: NovaHome_Manuals_Hybrid_Index
+- Result count: 5
+- Returned fields: Manual Content (Chunk) and Source Record Id
+- Citations: Enabled in the retriever configuration
+Created the Flex Prompt Template:
+- Name/API name: NovaHome_Product_Manual_Grounding
+- Input: User_Query (Free Text)
+- Retriever resource: NovaHome_Manuals_Hybrid_Index Retriever
+- Search text: Input.User_Query
+- Retrieved fields: Manual Content and Source Record Id
+The prompt instructions require the model to use the relevant product
+manual, avoid unsupported specifications or procedures, abstain when the
+manual does not contain the answer, ignore chunks from other product
+categories, preserve safety warnings, and show citations only when the
+retriever actually provides them.
+8. Fifteen-question A/C comparison
+The same 15-question set was tested against both configurations: 15
+matched test cases for Baseline A and 15 for Enriched C.
+\# Product           Test question
+
+ 1 Water Purifier    What are the installation requirements?
+ 2 Water Purifier    What should I do if water is leaking?
+ 3 Water Purifier    How often should filters be replaced?
+ 4 Washing Machine   What are the installation steps?
+ 5 Washing Machine   What should I check if the machine vibrates?
+ 6 Washing Machine   What routine maintenance is required?
+ 7 Refrigerator      What are the positioning requirements?
+ 8 Refrigerator      What should I check if it is not cooling?
+ 9 Refrigerator      How should I clean the refrigerator?
+10 Dishwasher        What should I check before the first cycle?
+11 Dishwasher        How do I maintain the filter assembly?
+12 Dishwasher        What should I do if water remains inside?
+13 Air Conditioner   What safety checks are required before use?
+14 Air Conditioner   How do I clean the user-accessible filter?
+15 Air Conditioner   What should I check if cooling is weak?
+Evaluation dimensions
+The comparison considered the retrieved product/manual, relevance of
+returned chunks, answer support from the manual, appropriate abstention
+when information was absent, citation availability and response time.
+Recorded comparison observations
+- Both configurations were exercised with the same 15 questions.
+- The earlier review found Baseline A generally stronger overall.
+- Enriched C showed retrieval noise in some cases, including an
+  unrelated washing-machine leak result.
+- Chunk size, overlap and enrichment changed together; this is not a
+  controlled experiment isolating one variable.
+- A high retrieval score by itself is not proof that an answer is
+  correct. Product-category relevance and support in the source manual
+  must also be checked.
+Detailed metric values: Refer to the saved test-session
+evidence/screenshots for exact per-question scores and response times.
+This report does not invent numeric values that are not present in the
+available record.
+9. File Data Library and Service Agent integration
+Created the File Data Library for the NovaHome product manuals and
+attached it to the NovaHome Service Agent through the GeneralFAQ
+subagent.
+
+Configured action:
+- Action label: Get Information from NovaHome Product Manuals
+  Library
+- Action source: File_NovaHome_Product_Manuals_Library
+- Required input: searchText
+- Purpose: Search NovaHome manuals for product installation,
+  operation, maintenance, troubleshooting and safety information.
+Agent Router update
+Added a GeneralFAQ route for product-manual and general FAQ requests,
+including installation/setup, operation/features, maintenance/cleaning,
+troubleshooting/safety, and company policies/procedures.
+
+Added transition:
+go_to_GeneralFAQ: @utils.transition to @subagent.GeneralFAQ
+10. Additional live Agent Preview validation
+Five additional end-to-end Agent Preview tests were run through the
+Service Agent and File Data Library action:
+  Product                 Test focus              Preview result
+  Water Purifier          Installation and        GROUNDED
+maintenance             
+
+  Washing Machine         Installation and        GROUNDED
+routine maintenance     
+
+  Refrigerator            Positioning, cleaning   GROUNDED
+and basic
+troubleshooting         
+
+  Dishwasher              First-cycle checks and  GROUNDED
+filter maintenance      
+Air Conditioner         Safety checks and       GROUNDED
+filter cleaning
+All five tests routed to GeneralFAQ, invoked the File Data Library
+action, retrieved the matching product manual and returned a grounded
+evaluation. The agent also reminded users that the documents are
+illustrative training manuals and that exact model instructions take
+priority.
+
+![alt text](<Screenshot 2026-12-15 103024.png>)
+![alt text](<Screenshot 2026-12-15 105721.png>)
+![alt text](<Screenshot 2026-12-15 132152.png>)
+![alt text](<Screenshot 2026-12-15 133441.png>)
+![alt text](<Screenshot 2026-12-15 154148.png>)
+![alt text](<Screenshot 2026-12-15 155041.png>)
+![alt text](<Screenshot 2026-12-15 170430.png>)
+
+For comparision look at Day 30 : https://docs.google.com/document/d/1iJMQx8zp7JjognZ-K587TVRLQ_VGbVIAOjn2nss9BqE/edit?tab=t.0 
