@@ -1,0 +1,62 @@
+1. Objective
+Review the foundation models available in Salesforce AI Models, create a custom model configuration, use it in an existing NovaHome prompt template, and evaluate five generated responses for quality and performance.
+2. Model options reviewed
+Reviewed the Generative Models available in the org, including model entries from OpenAI, Anthropic, Google Gemini, Amazon Nova, NVIDIA Nemotron, and Salesforce Koa.
+
+Covered the following model-selection concepts:
+- Salesforce-hosted foundation models.
+- BYOLLM (Bring Your Own Large Language Model).
+- Model choice for individual agents and subagents, where supported.
+- Salesforce Koa CRM reasoning model.
+- Model Playground configuration and testing.
+3. Custom model configuration created
+Setting	Value
+Configuration name	NovaHome_GPT4OmniMini_Temp03
+Foundation model	GPT 4 Omni Mini
+Capability	Chat Completion
+Temperature	0.3
+Frequency penalty	0.0
+Description	NovaHome experimental model configuration using GPT-4 Omni Mini with temperature 0.3 for consistent customer-support responses and prompt evaluation.
+The custom configuration was saved successfully as a separate model configuration.
+4. Prompt template configured
+Setting	Value
+Prompt template	NovaHome_Product_Manual_Grounding
+Evaluated version	Version 5
+Model Type	Custom
+Selected model	NovaHome_GPT4OmniMini_Temp03
+Purpose	Combine Data 360 calculated customer context with NovaHome product-manual retrieval and return structured JSON.
+The existing NovaHome prompt template was successfully configured to use the custom model for the evaluation.
+5. Five preview tests completed
+All five planned Preview questions were run using Version 5 and the NovaHome_GPT4OmniMini_Temp03 configuration. The Customer Key used in the previews was NH-CUST-008.
+#	Test scenario	Successful output observed	Response time	Total tokens
+1	Washing machine maintenance	Generated a structured JSON maintenance response with the Washing Machine product category and customer context set to null.	8.13 sec	4,070
+2	Washing machine leakage	Generated a structured JSON response with leakage safety guidance and a recommendation to contact qualified service personnel.	6.44 sec	4,185
+3	Electrical safety	Correctly stated that a washing-machine plug must not be handled with wet hands and returned structured JSON.	6.76 sec	4,733
+4	Dishwasher maintenance table	Retrieved and summarized all five table entries: filter assembly, spray arms, door gasket, interior tub, and salt/rinse aid.	6.60 sec	4,249
+5	Air conditioner diagram	Identified the indoor-unit airflow guidance and explained the importance of keeping the air inlet and outlet unobstructed.	6.43 sec	4,005
+6. Performance summary
+Metric	Result
+Preview outputs completed	5
+Average response time	6.87 sec
+Fastest response	6.43 sec — Test 5
+Slowest response	8.13 sec — Test 1
+Average total tokens	4,248.4
+The response times and token counts are recorded from Salesforce Prompt Builder Performance Insights for the five previews.
+7. Key achievements and learning
+1. Reviewed the available foundation models in Salesforce AI Models.
+2. Learned the key model-selection concepts, including hosted models, BYOLLM, per-subagent model choice, and Koa.
+3. Created and saved a separate GPT 4 Omni Mini custom model configuration at temperature 0.3.
+4. Configured NovaHome_Product_Manual_Grounding Version 5 to use the custom model.
+5. Completed five NovaHome prompt-preview tests covering maintenance, leakage, electrical safety, table extraction, and diagram-related guidance.
+6. Captured response-time and token measurements for all five test outputs.
+7. Recorded the test observations and performance comparison for future model evaluations.
+
+
+![alt text](<Screenshot 2026-12-17 185230.png>)
+![alt text](<Screenshot 2026-12-17 191456.png>)
+
+![alt text](<Screenshot 2026-12-17 203601.png>)
+![alt text](<Screenshot 2026-12-17 203735.png>)
+![alt text](<Screenshot 2026-12-17 203946.png>)
+![alt text](<Screenshot 2026-12-17 193740.png>)
+![alt text](<Screenshot 2026-12-17 193938.png>)
